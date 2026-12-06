@@ -89,6 +89,7 @@ import {
 } from './SystemTrayService.main.ts';
 import { SystemTraySettingCache } from './SystemTraySettingCache.node.ts';
 import { OptionalResourceService } from './OptionalResourceService.main.ts';
+import { setupAiService } from './AiService.main.ts';
 import { EmojiService } from './EmojiService.main.ts';
 import { AssetService } from './AssetService.main.ts';
 import * as DevelopmentService from './DevelopmentService.main.ts';
@@ -2288,6 +2289,7 @@ app.on('ready', async () => {
   const resourceService = OptionalResourceService.create(
     join(userDataPath, 'optionalResources')
   );
+  setupAiService(userDataPath);
   await EmojiService.create(resourceService);
   AssetService.create(resourceService);
   DevelopmentService.start({

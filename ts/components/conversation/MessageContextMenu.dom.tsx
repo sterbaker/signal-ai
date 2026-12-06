@@ -17,6 +17,7 @@ type MessageContextMenuProps = Readonly<{
   onEdit: (() => void) | null;
   onReplyToMessage: (() => void) | null;
   onReplyPrivately: (() => void) | null;
+  onAskAi?: (() => void) | null;
   onReact: (() => void) | null;
   onEndPoll: (() => void) | null;
   onRetryMessageSend: (() => void) | null;
@@ -46,6 +47,7 @@ export function MessageContextMenu({
   onUnfavoriteSticker,
   onReplyToMessage,
   onReplyPrivately,
+  onAskAi,
   onReact,
   onEndPoll,
   onMoreInfo,
@@ -121,6 +123,17 @@ export function MessageContextMenu({
             }}
           >
             {i18n('icu:MessageContextMenu__reply-directly')}
+          </AxoMenuBuilder.Item>
+        )}
+        {onAskAi && (
+          <AxoMenuBuilder.Item
+            symbol="bolt"
+            onSelect={() => {
+              shouldReturnFocusToTrigger.current = false;
+              onAskAi();
+            }}
+          >
+            Ask AI
           </AxoMenuBuilder.Item>
         )}
         {onEndPoll && (

@@ -49,6 +49,19 @@ function addIpcListener(
 }
 
 const IPC: IPCType = {
+  ai: {
+    getConfig: () => ipc.invoke('ai:get-config'),
+    saveConfig: input => ipc.invoke('ai:save-config', input),
+    clearKey: provider => ipc.invoke('ai:clear-key', provider),
+    ask: request => ipc.invoke('ai:ask', request),
+    askStream: (requestId, request) =>
+      ipc.invoke('ai:ask-stream', { requestId, request }),
+    cancelStream: requestId => ipc.invoke('ai:cancel-stream', requestId),
+    onStreamEvent: listener =>
+      addIpcListener('ai:stream-event', (_event, payload) => {
+        listener(payload);
+      }),
+  },
   addSetupMenuItems: () => ipc.send('add-setup-menu-items'),
   clearAllWindowsNotifications: async () => {
     log.info('show window');

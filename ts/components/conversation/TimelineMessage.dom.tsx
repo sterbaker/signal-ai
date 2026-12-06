@@ -41,6 +41,7 @@ import type { AxoMenuBuilder } from '../../axo/menus/AxoMenuBuilder.dom.tsx';
 import { AxoContextMenu } from '../../axo/menus/AxoContextMenu.dom.tsx';
 import type { Emoji } from '../../axo/emoji.std.ts';
 import type { StickerReferenceType } from '../../types/Stickers.preload.ts';
+import { openAskAiModal } from '../../ai/aiReplyBus.dom.ts';
 
 const { useAxoContextMenuOutsideKeyboardTrigger } = AxoContextMenu;
 
@@ -266,6 +267,20 @@ export function TimelineMessage(props: Props): JSX.Element {
     setQuoteByMessageId(conversationId, id);
   }, [canReply, conversationId, id, setQuoteByMessageId]);
 
+  const canAskAi = Boolean(text && text.trim().length > 0);
+  const handleAskAi = useCallback(() => {
+    if (!text || !text.trim()) {
+      return;
+    }
+    openAskAiModal({
+      conversationId,
+      messageId: id,
+      messageText: text,
+      canReply,
+      onQuoteReply: handleReplyToMessage,
+    });
+  }, [canReply, conversationId, handleReplyToMessage, id, text]);
+
   const handleReact = useCallback(() => {
     if (canReact) {
       toggleReactionPicker();
@@ -338,6 +353,7 @@ export function TimelineMessage(props: Props): JSX.Element {
           }
           onReplyToMessage={handleReplyToMessage}
           onReplyPrivately={canReplyPrivately ? () => replyPrivately(id) : null}
+          onAskAi={canAskAi ? handleAskAi : null}
           onReact={handleReact}
           onEndPoll={canEndPoll ? () => endPoll(id) : null}
           onRetryMessageSend={canRetry ? () => retryMessageSend(id) : null}
@@ -389,6 +405,7 @@ export function TimelineMessage(props: Props): JSX.Element {
     },
     [
       canCopy,
+      canAskAi,
       canEditMessage,
       canForward,
       canPinMessage,
@@ -408,6 +425,7 @@ export function TimelineMessage(props: Props): JSX.Element {
       handleUnpinMessage,
       endPoll,
       handleReplyToMessage,
+      handleAskAi,
       i18n,
       id,
       isFavoriteSticker,
@@ -440,6 +458,7 @@ export function TimelineMessage(props: Props): JSX.Element {
           onDownload={handleDownload}
           onFavoriteSticker={stickerRef ? handleFavoriteSticker : null}
           onReplyToMessage={canReply ? handleReplyToMessage : null}
+          onAskAi={canAskAi ? handleAskAi : null}
           onReact={canReact ? handleReact : null}
           reactionPickerAnchorRef={reactionPickerAnchorRef}
           reactionPickerOpen={reactionPickerOpen}
@@ -484,6 +503,8 @@ export function TimelineMessage(props: Props): JSX.Element {
     handleDownload,
     handleFavoriteSticker,
     handleReplyToMessage,
+    canAskAi,
+    handleAskAi,
     handleReact,
     reactionPickerOpen,
     reactionPickerCollisionBoundary,
@@ -523,6 +544,7 @@ type MessageMenuProps = {
   onDownload: (() => void) | null;
   onFavoriteSticker: (() => void) | null;
   onReplyToMessage: (() => void) | null;
+  onAskAi: (() => void) | null;
   onReact: (() => void) | null;
   reactionPickerAnchorRef: Ref<HTMLButtonElement>;
   reactionPickerOpen: boolean;
@@ -540,6 +562,7 @@ function MessageMenu({
   onDownload,
   onFavoriteSticker,
   onReplyToMessage,
+  onAskAi,
   onReact,
   reactionPickerAnchorRef,
   reactionPickerOpen,
@@ -638,6 +661,25 @@ function MessageMenu({
               }}
               aria-label={i18n('icu:replyToMessage')}
               className="module-message__buttons__reply"
+              onDoubleClick={ev => {
+                // Prevent double click from triggering the replyToMessage action
+                ev.stopPropagation();
+              }}
+            />
+          )}
+
+          {onAskAi && (
+            <button
+              type="button"
+              onClick={(event: MouseEvent) => {
+                event.stopPropagation();
+                event.preventDefault();
+
+                onAskAi();
+              }}
+              aria-label="Ask AI"
+              title="Ask AI about this message"
+              className="module-message__buttons__ai"
               onDoubleClick={ev => {
                 // Prevent double click from triggering the replyToMessage action
                 ev.stopPropagation();

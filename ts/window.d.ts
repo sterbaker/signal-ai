@@ -39,8 +39,10 @@ import type { PDFWindowPropsType } from './windows/pdf/types.std.ts';
 import type * as sqlChannels from './sql/channels.sandbox.ts';
 import type { Unsubscribe } from './services/expiring/createExpiringEntityCleanupService.std.ts';
 import type { MenuOptionsType } from './types/menu.std.ts';
+import type { AiIpcType } from './ai/types.std.ts';
 
 export type IPCType = {
+  ai: AiIpcType;
   addSetupMenuItems: () => void;
   clearAllWindowsNotifications: () => Promise<void>;
   closeAbout: () => void;

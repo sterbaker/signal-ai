@@ -239,6 +239,12 @@
   );
 }
 
+.module-message__buttons__ai {
+  @include module-message__buttons__button(
+    '../images/icons/v3/ai/sparkles.svg'
+  );
+}
+
 .module-message__buttons__menu {
   @include module-message__buttons__button('../images/icons/v3/more/more.svg');
 }

@@ -43,6 +43,7 @@ import type {
 } from '../types/Attachment.std.ts';
 import { isVoiceMessage } from '../util/Attachment.std.ts';
 import { isViewOnceEligible } from '../util/viewOnceEligibility.std.ts';
+import { AiComposerPanel } from '../ai/AiComposerPanel.dom.tsx';
 import type { AciString } from '../types/ServiceId.std.ts';
 import type { GroupId } from '@signalapp/types';
 import { AudioCapture } from './conversation/AudioCapture.dom.tsx';
@@ -629,6 +630,27 @@ export const CompositionArea = memo(function CompositionArea({
         : null;
     }
   }, [draftBodyRanges, draftEditMessageBody, draftEditMessage]);
+
+  const [liveDraftText, setLiveDraftText] = useState<string>(draftText ?? '');
+  useEffect(() => {
+    setLiveDraftText(draftText ?? '');
+  }, [conversationId, sendCounter, draftText]);
+
+  const handleEditorStateChangeWithAi = useCallback<
+    CompositionInputProps['onEditorStateChange']
+  >(
+    options => {
+      setLiveDraftText(options.messageText);
+      onEditorStateChange?.(options);
+    },
+    [onEditorStateChange]
+  );
+
+  const handleSetAiComposerText = useCallback((text: string) => {
+    setLiveDraftText(text);
+    inputApiRef.current?.setContents(text, undefined, true);
+    inputApiRef.current?.focus();
+  }, []);
 
   const setDraftTextRef = useRef<{ conversationId: string }>(null);
   useEffect(() => {
@@ -1328,6 +1350,13 @@ export const CompositionArea = memo(function CompositionArea({
           'CompositionArea__row--column'
         )}
       >
+        <AiComposerPanel
+          conversationId={conversationId}
+          sendCounter={sendCounter}
+          quotedText={quotedMessageProps?.text}
+          draftText={liveDraftText}
+          onSetComposerText={handleSetAiComposerText}
+        />
         {isViewOnceActive
           ? null
           : quotedMessageProps && (
@@ -1398,7 +1427,7 @@ export const CompositionArea = memo(function CompositionArea({
             showRecoveryKeyPasteWarning={textIncludesRecoveryKey}
             onCloseLinkPreview={onCloseLinkPreview}
             onDirtyChange={setDirty}
-            onEditorStateChange={onEditorStateChange}
+            onEditorStateChange={handleEditorStateChangeWithAi}
             onSelectEmoji={onSelectEmoji}
             onSubmit={handleSubmit}
             onTextTooLong={onTextTooLong}
